@@ -15,12 +15,20 @@ export const homeSections = [
 	{ module: 'chartHero', props: {
 	    eyebrow: 'Independent Executive Technology Advisory',
 	    title: 'Turn Technology Investment Into', titleAccent: 'Business Value.',
-	    subtitle: 'Technology should accelerate your business—not add unnecessary complexity…',
+	    subtitle: 'Technology should accelerate your business—not add unnecessary complexity. We help leaders make smarter decisions, set clearer priorities, and move from strategy to meaningful results.',
 	    primaryCta:   { label: 'Schedule a Conversation', to: '/contact' },
 	    secondaryCta: { label: 'Take the Free Assessment', to: '/assessment' },
 	    accent: '#3fc1b4',
 	    card: { eyebrow: 'Business Value Framework', title: 'Strategy → Execution',
 	            data: [16, 28, 40, 57, 74, 94], stages: ['Clarity', 'Priorities', 'Outcomes'] },
+		"after": [
+		    {
+		      "module": "strip",
+		      "items": ["Strategic Clarity", "Transformation Leadership", "Execution Oversight"],
+		      "divider": "top",
+		      "justify": "between"
+		    }
+		  ]
 	}},
 	
 
@@ -46,7 +54,7 @@ export const homeSections = [
 		    accent: 'Technology second.',
 		    lead: 'The best technology decisions begin with a clear understanding of the business. DJJ brings…',
 		    text: 'Independent, founder-led advisory for middle-market companies, with particular experience across manufacturing and industrial businesses.',
-		    cta: { label: 'Meet our founder', to: '/about' } },
+		    cta: { label: 'Meet our founder', to: '/#about' } },
 		{ layout: 'cards', 
 			id: "what-we-do",
 		  numbered: true, 
@@ -90,10 +98,6 @@ export const homeSections = [
 			  "tone": "dark",
 			  "textSide":"left",
               "image": "https://picsum.photos/seed/service-row-3/1200/900",
-              "cta": {
-                "label": "Compare plans",
-                "to": "/pricing"
-              },
             "text": "Our free executive technology assessment is designed to help you identify strengths, gaps, and practical opportunities across four essential technology domains.",
             "stats": [
 				{
@@ -116,7 +120,7 @@ export const homeSections = [
 		  
 	            "label": "Our Approach",
 			  id: "our-approach",
-	            "title": "Know where you stand. See what comes next",
+	            "title": "From assessment to action.",
 			  "text": "Technology transformation should start with understanding the business and end with tangible outcomes—not another report on a shelf.",
 			  layout: 'cards', 
 			  numbered: true, 
@@ -151,7 +155,7 @@ export const homeSections = [
 			  ],
 			  links: [
 			    { label: "Connect with David", to: "/contact" },
-			    { label: "View LinkedIn Profile", to: "https://www.linkedin.com/" }, // TODO: David's profile URL
+			    { label: "View LinkedIn Profile", to: "https://www.linkedin.com/in/davidjutcawitz/" }, // TODO: David's profile URL
 			  ],
 			  "image": "https://picsum.photos/seed/service-row-3/1200/900",
 			  imageRatio: "1",

@@ -12,7 +12,7 @@ export const brand = {
 export const theme = "fresh" // north | fresh | pulse | harvest | press
 
 export const contact = {
-    "email": "rich@richtestani.com",
+    "email": "davej@djjadvisory.com",
     "phone": "(555) 555-5555",
     "address": "123 Main St, Town, ST",
     "mapQuery": "123 Main St, Town, ST",
@@ -21,12 +21,8 @@ export const contact = {
 
 export const social = [
     {
-      "label": "Instagram",
-      "url": ""
-    },
-    {
-      "label": "Facebook",
-      "url": ""
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/in/davidjutcawitz/"
     }
   ]
 

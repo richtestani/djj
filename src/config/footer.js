@@ -4,13 +4,13 @@ export const footer = {
     "blurb": "Advisary Services",
     "columns": [
       {
-        "heading": "Product",
+        "heading": "",
         "links": [
     
         ]
       },
       {
-        "heading": "Company",
+        "heading": "",
         "links": [
        
         ]
