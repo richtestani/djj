@@ -1,0 +1,368 @@
+From debc77222c63451ed4efb35aed0ba42aaea8dcf6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 08:23:28 -0500
+Subject: [PATCH] Section before/after slots, strip module, DJJ hero pillars
+ strip
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019m8fUhTeZwvQspTp1CQvkU
+---
+ CHANGELOG.md                        | 14 ++++++
+ scripts/prerender.mjs               | 18 +++++---
+ src/components/SectionRenderer.vue  | 64 ++++++++++++++++++++++++++--
+ src/config/home.js                  |  8 +++-
+ src/modules/StripModule.vue         | 66 +++++++++++++++++++++++++++++
+ src/modules/manifest.js             |  2 +-
+ src/modules/pro/ChartHeroModule.vue | 15 ++++++-
+ src/modules/registry.js             |  2 +
+ 8 files changed, 177 insertions(+), 12 deletions(-)
+ create mode 100644 src/modules/StripModule.vue
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 30f63a6..fc92b22 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -8,6 +8,20 @@ and this project aims to follow [Semantic Versioning](https://semver.org/spec/v2
+ ## [Unreleased]
+ 
+ ### Added
++- **`before` / `after` on every section entry.** Siblings of `module`,
++  holding section entries of their own (an array, or one entry). They
++  render just ahead of / behind the module, outside it. A module can opt
++  in to rendering `after` inside its own container with
++  `defineOptions({ lodestarSlots: ['after'] })` and a
++  `<slot name="after" />`; the config is the same either way. One level
++  deep — slot modules don't get slots. Build-time module validation walks
++  into slots too.
++- **`strip` module** — a thin row of short uppercase labels (pillars,
++  trust points), with `justify` (between/even/center/start) and `divider`
++  (top/bottom/both/none). Inherits surrounding text/border tokens, so it
++  works inside dark heroes.
++- `chartHero` (pro) renders `after` inside the hero, pinned to the bottom
++  and aligned to its container.
+ - **Site templates.** Setup now asks which template to start from
+   (`--template <name>` skips the question). `standard` is the existing
+   flow. New **`service`** template: a long-scroll home page (stacked hero
+diff --git a/scripts/prerender.mjs b/scripts/prerender.mjs
+index 98a8937..b8bbecb 100644
+--- a/scripts/prerender.mjs
++++ b/scripts/prerender.mjs
+@@ -259,14 +259,22 @@ async function validateModules(site, baseManifest) {
+     : []
+ 
+   const usedModules = new Set()
+-  for (const s of site.homeSections || []) usedModules.add(s.module)
++  // a section's before/after slots hold section entries too
++  const add = (s) => {
++    usedModules.add(s.module)
++    for (const slot of ['before', 'after']) {
++      const items = s[slot]
++      for (const t of Array.isArray(items) ? items : items ? [items] : []) add(t)
++    }
++  }
++  for (const s of site.homeSections || []) add(s)
+   for (const p of site.pages || []) {
+-    for (const s of p.sections || []) usedModules.add(s.module)
+-    for (const s of p.indexSections || []) usedModules.add(s.module)
+-    for (const s of p.itemSections || []) usedModules.add(s.module)
++    for (const s of p.sections || []) add(s)
++    for (const s of p.indexSections || []) add(s)
++    for (const s of p.itemSections || []) add(s)
+     for (const row of p.rows || []) {
+       for (const col of row.columns || [{ modules: row.modules || [] }]) {
+-        for (const s of col.modules || []) usedModules.add(s.module)
++        for (const s of col.modules || []) add(s)
+       }
+     }
+   }
+diff --git a/src/components/SectionRenderer.vue b/src/components/SectionRenderer.vue
+index b4134de..926db4c 100644
+--- a/src/components/SectionRenderer.vue
++++ b/src/components/SectionRenderer.vue
+@@ -1,11 +1,32 @@
+ <template>
+   <template v-for="(section, i) in sections" :key="i">
++    <!-- before: always outside the module, as siblings -->
++    <div v-if="slotItems(section, 'before').length" class="ls-slot ls-slot--before" :data-for="section.module">
++      <SectionRenderer :sections="slotItems(section, 'before')" :context="context" nested :depth="depth + 1" />
++    </div>
++
+     <!-- Wrapped in lodestar-pro-modules' SectionMotion when it's installed
+          and this is a top-level page section (not a RowLayout column). -->
+     <SectionMotion v-if="SectionMotion && !nested" :module="section.module" :override="section.motion">
+-      <component :is="moduleFor(section.module)" :id="section.id" v-bind="propsFor(section)" />
++      <component :is="moduleFor(section.module)" :id="section.id" v-bind="propsFor(section)">
++        <template v-if="rendersInside(section, 'after')" #after>
++          <SectionRenderer :sections="slotItems(section, 'after')" :context="context" nested :depth="depth + 1" />
++        </template>
++      </component>
+     </SectionMotion>
+-    <component v-else :is="moduleFor(section.module)" :id="section.id" v-bind="propsFor(section)" />
++    <component v-else :is="moduleFor(section.module)" :id="section.id" v-bind="propsFor(section)">
++      <template v-if="rendersInside(section, 'after')" #after>
++        <SectionRenderer :sections="slotItems(section, 'after')" :context="context" nested :depth="depth + 1" />
++      </template>
++    </component>
++
++    <!-- after: outside the module, unless the module renders it itself -->
++    <div
++      v-if="slotItems(section, 'after').length && !rendersInside(section, 'after')"
++      class="ls-slot ls-slot--after" :data-for="section.module"
++    >
++      <SectionRenderer :sections="slotItems(section, 'after')" :context="context" nested :depth="depth + 1" />
++    </div>
+   </template>
+ </template>
+ 
+@@ -13,6 +34,23 @@
+ // Renders an ordered list of modules from the registry. Used by HomeView
+ // (site.homeSections), RowLayout (each column of a 'rows' page), and
+ // CollectionView/CollectionItemView ('collection'-view pages).
++//
++// before / after — every section entry can carry modules to render
++// around it, same shape as any other section entry:
++//
++//   { module: 'chartHero', props: { … },
++//     after: [ { module: 'strip', props: { items: ['A', 'B', 'C'] } } ] }
++//
++// `before` always renders just ahead of the module, outside it. `after`
++// renders just behind it, outside — unless the module opts in to
++// rendering it inside its own container (so it shares the module's
++// background, width, sticky behavior…). A module opts in with
++//
++//   defineOptions({ lodestarSlots: ['after'] })
++//
++// and a <slot name="after" /> wherever it belongs in its markup. The
++// config doesn't change either way. Slot modules are one level deep:
++// a module inside before/after can't carry its own before/after.
+ import { moduleRegistry } from '@/modules/registry.js'
+ import { BASE_MODULES } from '@/modules/manifest.js'
+ import { moduleDefaults } from '@/site.config.js'
+@@ -22,6 +60,8 @@ import { moduleDefaults } from '@/site.config.js'
+ const proMotionMatches = import.meta.glob('./pro/SectionMotion.vue', { eager: true })
+ const SectionMotion = Object.values(proMotionMatches)[0]?.default || null
+ 
++const MAX_SLOT_DEPTH = 1
++
+ const props = defineProps({
+   sections: { type: Array, default: () => [] },
+   // Extra props threaded into every module in this list — e.g. a
+@@ -32,6 +72,9 @@ const props = defineProps({
+   // True when rendering modules inside a RowLayout column — those aren't
+   // page sections, so section-level wrappers (e.g. pro SectionMotion) skip them.
+   nested: { type: Boolean, default: false },
++  // How many before/after levels deep this list is. Slot modules don't
++  // get slots of their own past MAX_SLOT_DEPTH.
++  depth: { type: Number, default: 0 },
+ })
+ 
+ function moduleFor(name) {
+@@ -46,7 +89,8 @@ function moduleFor(name) {
+ 
+ // `id` on a section entry (a sibling of `module`, not inside `props`) lands
+ // on the module's root element via attribute fallthrough, so in-page links
+-// like `/#services` can target it.
++// like `/#services` can target it. `before` / `after` are siblings too, so
++// they never reach the module as props.
+ 
+ // Precedence, lowest to highest: a module's sitewide default
+ // (config/modules/<name>.js, optional) < page-supplied context
+@@ -55,4 +99,18 @@ function moduleFor(name) {
+ function propsFor(section) {
+   return { ...(moduleDefaults[section.module] || {}), ...props.context, ...(section.props || {}) }
+ }
++
++function slotItems(section, name) {
++  if (props.depth >= MAX_SLOT_DEPTH) {
++    if (section[name]) console.warn(`[lodestar] "${section.module}" is inside a before/after slot, so its own "${name}" is ignored`)
++    return []
++  }
++  const items = section[name]
++  return Array.isArray(items) ? items : items ? [items] : []
++}
++
++function rendersInside(section, name) {
++  return slotItems(section, name).length > 0 &&
++    (moduleRegistry[section.module]?.lodestarSlots || []).includes(name)
++}
+ </script>
+diff --git a/src/config/home.js b/src/config/home.js
+index 4d7e32c..f33e13c 100644
+--- a/src/config/home.js
++++ b/src/config/home.js
+@@ -21,7 +21,13 @@ export const homeSections = [
+ 	    accent: '#3fc1b4',
+ 	    card: { eyebrow: 'Business Value Framework', title: 'Strategy → Execution',
+ 	            data: [16, 28, 40, 57, 74, 94], stages: ['Clarity', 'Priorities', 'Outcomes'] },
+-	}},
++	  },
++	  after: [
++	    { module: 'strip', props: {
++	        items: ['Strategic Clarity', 'Transformation Leadership', 'Execution Oversight'],
++	    }},
++	  ],
++	},
+ 	
+ 
+ 	// { module: 'untangle', props: {
+diff --git a/src/modules/StripModule.vue b/src/modules/StripModule.vue
+new file mode 100644
+index 0000000..c0bb3be
+--- /dev/null
++++ b/src/modules/StripModule.vue
+@@ -0,0 +1,66 @@
++<!--
++  StripModule — one thin row of short labels spread across the page:
++  pillars under a hero, trust points, a "services at a glance" bar.
++  Built mostly for before/after slots, but works as a plain section too.
++
++  { module: 'strip', props: {
++      items: ['Strategic Clarity', 'Transformation Leadership', 'Execution Oversight'],
++      // or { label, to } per item to make one a link
++      justify: 'between',   // between | even | center | start
++      divider: 'top',       // top | bottom | both | none
++  }}
++
++  Colors come from the surrounding tokens (--text-muted, --border), so
++  it reads correctly inside a dark hero or on a plain light page.
++-->
++<template>
++  <div class="strip" :class="[`strip--${justify}`, `strip--divider-${divider}`]">
++    <ul class="container strip-list">
++      <li v-for="(item, i) in list" :key="i" class="strip-item">
++        <RouterLink v-if="item.to" :to="item.to" class="strip-link">{{ item.label }}</RouterLink>
++        <template v-else>{{ item.label }}</template>
++      </li>
++    </ul>
++  </div>
++</template>
++
++<script setup>
++import { computed } from 'vue'
++
++const props = defineProps({
++  items: { type: Array, default: () => [] },
++  justify: { type: String, default: 'between' },
++  divider: { type: String, default: 'top' },
++})
++
++const list = computed(() => props.items.map(it => typeof it === 'string' ? { label: it } : it))
++</script>
++
++<style scoped>
++.strip--divider-top    { border-top: 1px solid var(--border); }
++.strip--divider-bottom { border-bottom: 1px solid var(--border); }
++.strip--divider-both   { border-block: 1px solid var(--border); }
++
++.strip-list {
++  list-style: none; margin: 0 auto;
++  display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem;
++  padding-block: clamp(1.25rem, 2.5vw, 1.75rem);
++  font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600;
++  letter-spacing: 0.2em; text-transform: uppercase;
++  color: var(--text-muted);
++}
++.strip--between .strip-list { justify-content: space-between; }
++.strip--center  .strip-list { justify-content: center; }
++.strip--start   .strip-list { justify-content: flex-start; }
++.strip--even .strip-item    { flex: 1 1 0; text-align: center; }
++.strip--even .strip-item:first-child { text-align: left; }
++.strip--even .strip-item:last-child  { text-align: right; }
++
++.strip-link { color: inherit; text-decoration: none; }
++.strip-link:hover { color: var(--text); }
++
++@media (max-width: 640px) {
++  .strip-list { flex-direction: column; align-items: flex-start; gap: 0.75rem; }
++  .strip--even .strip-item, .strip--even .strip-item:last-child { text-align: left; }
++}
++</style>
+diff --git a/src/modules/manifest.js b/src/modules/manifest.js
+index df7f5bf..5b81e0a 100644
+--- a/src/modules/manifest.js
++++ b/src/modules/manifest.js
+@@ -14,7 +14,7 @@
+ export const BASE_MODULES = [
+   'hero', 'features', 'stats', 'testimonials', 'gallery',
+   'menu', 'pricing', 'team', 'faq', 'map', 'contact', 'cta',
+-  'collectionGrid', 'itemHero', 'itemDetail', 'content',
++  'collectionGrid', 'itemHero', 'itemDetail', 'content', 'strip',
+ ]
+ 
+ export const BASE_NAV_STYLES = ['classic', 'centered', 'minimal']
+diff --git a/src/modules/pro/ChartHeroModule.vue b/src/modules/pro/ChartHeroModule.vue
+index c0042c0..2ef2b86 100644
+--- a/src/modules/pro/ChartHeroModule.vue
++++ b/src/modules/pro/ChartHeroModule.vue
+@@ -83,6 +83,9 @@
+         </figure>
+       </div>
+     </div>
++
++    <!-- `after` slot (see SectionRenderer): pinned to the bottom of the hero, inside its background -->
++    <div v-if="$slots.after" class="chero-after"><slot name="after" /></div>
+   </section>
+ </template>
+ 
+@@ -123,6 +126,10 @@
+ import { computed, useId } from 'vue'
+ import { asset } from '@/composables/useAssets.js'
+ 
++// Renders a section's `after` modules inside the hero (e.g. a strip of
++// pillars along the bottom) instead of below it — see SectionRenderer.
++defineOptions({ lodestarSlots: ['after'] })
++
+ const props = defineProps({
+   eyebrow: String,
+   title: { type: String, default: '' },
+@@ -200,7 +207,7 @@ const summary = computed(() => {
+   --label-color: var(--chero-accent);
+ 
+   position: relative; overflow: hidden; isolation: isolate;
+-  min-height: min(92vh, 980px); display: flex; align-items: center;
++  min-height: min(92vh, 980px); display: flex; flex-direction: column; justify-content: center;
+   background: linear-gradient(115deg, var(--chero-from) 0%, var(--chero-from) 35%, var(--chero-to) 100%);
+   color: var(--text);
+ }
+@@ -231,13 +238,17 @@ const summary = computed(() => {
+ /* ── layout ── a little wider than the theme's --maxw: a split hero needs the room */
+ .chero .container { max-width: max(var(--maxw), 1320px); }
+ .chero-inner {
+-  width: 100%;
++  width: 100%; flex: 1 0 auto; align-content: center;
+   display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+   align-items: center; gap: clamp(2.5rem, 6vw, 5.5rem);
+   padding-block: clamp(4.5rem, 10vw, 8rem);
+   padding-top: calc(var(--nav-height) + clamp(2.5rem, 7vw, 5rem)); /* the nav floats over the hero */
+ }
+ .no-card .chero-inner { grid-template-columns: minmax(0, 1fr); }
++
++/* ── after slot ── full-width row along the bottom; its content lines up with the hero's wider container */
++.chero-after { width: 100%; }
++.chero-after :deep(.container) { max-width: max(var(--maxw), 1320px); }
+ .no-card .chero-copy { max-width: 820px; }
+ 
+ /* ── copy ── */
+diff --git a/src/modules/registry.js b/src/modules/registry.js
+index e77fe2a..1bb6663 100644
+--- a/src/modules/registry.js
++++ b/src/modules/registry.js
+@@ -30,6 +30,7 @@ import CollectionGridModule from './CollectionGridModule.vue'
+ import ItemHeroModule       from './ItemHeroModule.vue'
+ import ItemDetailModule     from './ItemDetailModule.vue'
+ import ContentModule        from './ContentModule.vue'
++import StripModule          from './StripModule.vue'
+ 
+ // structural, non-content modules — see note above
+ import { RouterView } from 'vue-router'
+@@ -53,6 +54,7 @@ const baseModuleRegistry = {
+   itemHero:       ItemHeroModule,
+   itemDetail:     ItemDetailModule,
+   content:        ContentModule,
++  strip:          StripModule,
+ 
+   // structural — see note above
+   pageNav:      PageNav,
+-- 
+2.43.0
+

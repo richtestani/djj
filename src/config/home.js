@@ -21,15 +21,14 @@ export const homeSections = [
 	    accent: '#3fc1b4',
 	    card: { eyebrow: 'Business Value Framework', title: 'Strategy → Execution',
 	            data: [16, 28, 40, 57, 74, 94], stages: ['Clarity', 'Priorities', 'Outcomes'] },
-		"after": [
-		    {
-		      "module": "strip",
-		      "items": ["Strategic Clarity", "Transformation Leadership", "Execution Oversight"],
-		      "divider": "top",
-		      "justify": "between"
-		    }
-		  ]
-	}},
+	},
+	after: [
+	    { module: 'strip', props: {
+	        items: ['Strategic Clarity', 'Transformation Leadership', 'Execution Oversight'],
+	    }},
+	  ],
+
+},
 	
 
 	// { module: 'untangle', props: {
@@ -106,7 +105,7 @@ export const homeSections = [
 					"quote":"test"
 				},
 				{
-					"label":"GUIDED QUESTIONS",
+					"label":"CoRE Questions",
 					"value": 4
 				},
 				{
@@ -114,6 +113,10 @@ export const homeSections = [
 					"value": "~10"
 				}
             ],
+			"cta":{
+                "label": "Start Your Assessnent",
+                "to": "/assessment"
+			}
             
           },
 		  {
@@ -157,7 +160,7 @@ export const homeSections = [
 			    { label: "Connect with David", to: "/contact" },
 			    { label: "View LinkedIn Profile", to: "https://www.linkedin.com/in/davidjutcawitz/" }, // TODO: David's profile URL
 			  ],
-			  "image": "https://picsum.photos/seed/service-row-3/1200/900",
+			  "image": "davej.jpg",
 			  imageRatio: "1",
 			  mediaWidth: "narrow",
 			  "textSide": "right"

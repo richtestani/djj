@@ -13,10 +13,10 @@ export const theme = "fresh" // north | fresh | pulse | harvest | press
 
 export const contact = {
     "email": "davej@djjadvisory.com",
-    "phone": "(555) 555-5555",
-    "address": "123 Main St, Town, ST",
-    "mapQuery": "123 Main St, Town, ST",
-    "formspree": "https://formspree.io/f/xqpqqnzg"
+    "phone": "",
+    "address": "",
+    "mapQuery": "",
+    "formspree": "https://formspree.io/f/xeagwyne"
   }
 
 export const social = [
