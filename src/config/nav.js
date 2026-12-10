@@ -18,6 +18,5 @@ export const nav = {
 		{ label: 'Free Assessment', to: '/#place-to-start'},
 		{ label: 'Our Approach', to: '/#our-approach'},
 		{ label: 'About', to: '/#about'},
-		{ label: 'Contact', to: '/contact'}
     ]
   }

@@ -6,8 +6,8 @@ export const homePage = {
     "view": "home",
     "showInNav": false,
     "seo": {
-      "title": "DJJ — Advisary Services",
-      "description": "Advisary Services"
+      "title": "DJJ — Advisory Services",
+      "description": "Advisory Services"
     }
   }
 
@@ -51,7 +51,7 @@ export const homeSections = [
 		    label: 'The DJJ difference',
 		    title: 'Business outcomes first.',
 		    accent: 'Technology second.',
-		    lead: 'The best technology decisions begin with a clear understanding of the business. DJJ brings…',
+		    lead: 'The best technology decisions begin with a clear understanding of the business. DJJ brings decades of executive leadership, deep technology expertise, and real-world transformation experience to help organizations turn strategic vision into measurable business outcomes. We combine independent advice with practical execution to accelerate growth, reduce costs, mitigate risk, and maximize the return on technology investments.',
 		    text: 'Independent, founder-led advisory for middle-market companies, with particular experience across manufacturing and industrial businesses.',
 		    cta: { label: 'Meet our founder', to: '/#about' } },
 		{ layout: 'cards', 
@@ -96,25 +96,25 @@ export const homeSections = [
             "title": "Know where you stand. See what comes next",
 			  "tone": "dark",
 			  "textSide":"left",
-              "image": "https://picsum.photos/seed/service-row-3/1200/900",
+              "image": "road.png",
             "text": "Our free executive technology assessment is designed to help you identify strengths, gaps, and practical opportunities across four essential technology domains.",
-            "stats": [
-				{
-					"label":"GUIDED QUESTIONS",
-					"value": 20,
-					"quote":"test"
-				},
-				{
-					"label":"CoRE Questions",
-					"value": 4
-				},
-				{
-					"label":"GUIDED QUESTIONS",
-					"value": "~10"
-				}
-            ],
+				//             "stats": [
+				// {
+				// 	"label":"GUIDED QUESTIONS",
+				// 	"value": 20,
+				// 	"quote":"test"
+				// },
+				// {
+				// 	"label":"CoRE Questions",
+				// 	"value": 4
+				// },
+				// {
+				// 	"label":"GUIDED QUESTIONS",
+				// 	"value": "~10"
+				// }
+				//             ],
 			"cta":{
-                "label": "Start Your Assessnent",
+                "label": "Start Your Assessment",
                 "to": "/assessment"
 			}
             
@@ -130,17 +130,17 @@ export const homeSections = [
 			  columns: 5,
 			  points:[
 			    {  title: 'Discover',
-			      text: 'Understand priorities, challenges, and current capabilities.'
+			      text: 'Understand your business objectives, current technology landscape, operational challenges and organizational readiness to identify opportunities for improvement.'
 			  	},
 		    {  title: 'Assess',
-		      text: 'Understand priorities, challenges, and current capabilities.'
+		      text: 'Evaluate existing capabilities, investment effectiveness, technology gaps and business risks to identify and quantify the greatest opportunities for value creation.'
 		  	},{  title: 'Prioritize',
-			      text: 'Understand priorities, challenges, and current capabilities.'
+			      text: 'Develop a prioritized transformation roadmap aligned with your business objectives, financial expectations, organizational capabilities and desired outcomes.'
 			  	},
 		    {  title: 'Execute',
-		      text: 'Understand priorities, challenges, and current capabilities.'
+		      text: 'Translate strategy into action through disciplined program leadership, specialist expertise, governance and hands-on implementation support.'
 		  	},{  title: 'Measure',
-			      text: 'Understand priorities, challenges, and current capabilities.'
+			      text: 'Measure business outcomes against established objectives, validate return on investment and continuously optimize performance to deliver sustainable business value.'
 			  	}
 			  ]
 		  
@@ -150,17 +150,18 @@ export const homeSections = [
 			  id: "about",
 			  "title": "Experience at the intersection of ==business and technology.==",
 			  name: "David Jutcawitz",
-			  role: "Founder & Executive Advisor · Former Senior Technology Executive",
+			  role: "Executive Advisor | AI Transformation Specialist | Former Chief Digital & AI Officer and Corporate Officer",
 			  "text": [
-			    "David Jutcawitz is a senior technology and digital transformation executive whose leadership career includes **Terex**, **GE Capital**, and **Pitney Bowes**. His work spans enterprise technology strategy, board and C-suite alignment, global modernization, and technology-led business transformation.",
-			    "He has led strategic initiatives across AI, cybersecurity, digital product development, manufacturing systems, finance technology, ERP modernization, analytics, and operational improvement. His approach combines executive-level vision with practical delivery and cross-functional leadership.",
-			    "As a former Vice President and CIO supporting Genie, he advanced manufacturing technology, CRM capabilities, and analytics-enabled operations. Through DJJ, David brings this enterprise perspective to middle-market organizations, supported by a vetted network of delivery specialists.",
+			    "David is an accomplished global technology executive and strategic advisor with over 25 years of experience leading enterprise transformation, artificial intelligence adoption, operational excellence and technology-enabled business growth.",
+			    "As a former Chief Digital & AI Officer and Corporate Officer, David has led complex global transformations, managed significant technology investments and delivered more than $100 million in business value. His experience spans enterprise AI implementation, intelligent automation, ERP modernization, cybersecurity, and over $5 billion in mergers, acquisitions and divestitures.",
+			    "As Founder of DJJ Advisory Services, David brings an executive perspective to helping organizations navigate complex business challenges, maximize technology investments and accelerate transformation.",
+				  "His philosophy is simple: technology is not the outcome — measurable business value is."
 			  ],
 			  links: [
 			    { label: "Connect with David", to: "/contact" },
 			    { label: "View LinkedIn Profile", to: "https://www.linkedin.com/in/davidjutcawitz/" }, // TODO: David's profile URL
 			  ],
-			  "image": "davej.jpg",
+			  "image": "founder.png",
 			  imageRatio: "1",
 			  mediaWidth: "narrow",
 			  "textSide": "right"
